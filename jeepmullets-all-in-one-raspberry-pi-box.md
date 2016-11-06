@@ -1,7 +1,7 @@
 
 Starting RPi from scratch for RADIUS, Pi-HOLE, UNIFI CONTROLLER, LAMP… YDNS edition.  This list is compiled from my experience and various other guides in the public domain.  Message me if you don&#39;t feel your guide has been properly credited here.
 
-credits:
+# credits:
 
 - [https://elkano.org/blog/debian-8-jessie-signatures-verified-public](https://elkano.org/blog/debian-8-jessie-signatures-verified-public%20key/)
 - [key/](https://elkano.org/blog/debian-8-jessie-signatures-verified-public%20key/) [https://stribika.github.io/2015/01/04/secure-secure-shell.html](https://stribika.github.io/2015/01/04/secure-secure-shell.html)
