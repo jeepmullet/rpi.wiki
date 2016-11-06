@@ -158,179 +158,184 @@ ADD THIS LATER
 ###this last part will make sure you don’t have a running mongodb instance youre not using
 ###go to 
 
-https://<your-pi-address>:8443/manage/wizard
+https://your-pi-address:8443/manage/wizard
 
 ###create a ubiquiti account or login to your existing one, adopt and configure your devices, or wait until we’ve got radius configured
 ###Install git
 ###we will use github for a few other things so may as well install git
     sudo apt-get install git
 ###Pi-Hole DNS filtering configuration
-    curl -L https://install.pi-hole.net | bash
-this is the automated install, you can optionally clone the github repo and do it that way as its not generally a good idea to use anything from the web that ends in | bash
-after installation there are a few things you can do, most importantly uninstall lighttpd.
-sudo apt-get remove lighttpd -y
-we will be using apache for other things so its all good to remove lighttpd
-Install Apache, enable SSL and some other stuff we will need later
-sudo apt-get install apache2 -y
-sudo apt-get install php5 libapache2-mod-php5 php5-mysql php5-gd php-pear php-db
-sudo ln -s /etc/apache2/sites-available/default-ssl.conf /etc/apache2/sites-enabled/
-sudo a2enmod ssl
-sudo a2enmod rewrite
-sudo service apache2 restart
-navigate to https://your-pi-ip-address/admin to check that pi-hole is functioning correctly
-click on whitelist and make sure you can type a domain and whitelist it
-click on blacklist and make sure you can type a domain and blacklist it
-Install MySQL for your freeRADIUS install
-sudo apt-get install mysql-server
-ignore the root password prompts we will set all that later
-sudo mysql_secure_installation
-this is where we will set up a root password for your mysql and do a bit to secure the installation
-set a new root password 32 characters in length, preferably using a random generator
-disallow remote access - yes
-remove anonymous user --yes
-remove test database -yes
-Now we need to grab the latest 3.1.12 version of freeRADIUS from github and compile it from source.  This can be frustrating, but is easy in the end. Lots of dependencies you may or may not use in this one, but this does work to get it installed easily.
-mkdir /home/pi/radius
-cd /home/pi/radius
-git clone -b v3.1.x --single-branch https://github.com/FreeRADIUS/freeradius-server.git
-we don’t use the 4.0 branch yet as it’s only in development
-the v3.1.x branch is still getting some updates to help functionality
-cd freeradius-server/
-sudo apt-get -t jessie-backports libssl-dev -y
-sudo apt-get install fakeroot build-essential dpkg-dev quilt debhelper libcurl4-openssl-dev libcap-dev libgdbm-dev libiodbc2-dev libjson0-dev libkrb5-dev libldap2-dev libpam0g-dev libpcap-dev libperl-dev libpq-dev libreadline-dev libsasl2-dev libsqlite3-dev libssl-dev libtalloc-dev libwbclient-dev libyubikey-dev libykclient-dev libmemcached-dev libhiredis-dev python-dev samba-dev libkqueue-dev ruby-full apache2 php5 libapache2-mod-php5 php5-mysql php5-gd php-pear php-db libpcre3 libpcre3-dev libc6-dbg libtalloc2-dbg libpcapnav0 libmysqlclient-dev ruby-full snmp snmp-mibs-downloader
-sudo apt-get install postfix
-this makes a lot of stuff work better by not erroring out when it needs to send a mail to the user or root account
-./configure
-this will take a while and when its done you need to read the config.log file to see if there are any missing dependencies
-if config.log doesn’t show any unmet dependencies you can see go to the next stop
-make
-same as with configure, watch the output on the screen for failure and warning messages
-if make doesn’t error out you can proceed to the next stop
-sudo make install
-this will install freeRADIUS 3.1.2 as of the writing of this guide
-it will also take 20 mins
-start freeRADIUS to see if it works 
-sudo radiusd -X
-check to see if it starts all the way
-if it does, great we can go configure it for our uses
-install DaloRADIUS
-cd /home/pi/radius
-mkdir dalo
-cd dalo
-git clone https://github.com/lirantal/daloradius.git
-sudo mkdir /usr/share/daloradius
-sudo cp -r daloradius/* /usr/share/daloradius/
-sudo chown -R www-data:www-data /usr/share/daloradius/
-we will configure daloradius further later
-create the sql tables for your radius and daloradius installs
-mysql -u root -p
-create database raddb;
-create user raduser@localhost identified by "CREATE A 32 CHARACTER PASSWORD HERE";
-grant all on raddb.* to raduser@localhost;
-grant super on *.* to raduser@localhost;
-exit
-sudo mysql -u raduser -p
-use raddb;
-source /usr/local/etc/raddb/mods-config/sql/main/mysql/schema.sql
-show tables;
-source /usr/share/daloradius/contrib/db/mysql-daloradius.sql
-show tables;
-exit
-Now we have to edit the daloradius files to be able to open the database and use it that we configured previously
-sudo nano /usr/share/daloradius/library/daloradius
-edit these fields:
-$configValues['FREERADIUS_VERSION'] = '2';
-$configValues['CONFIG_DB_ENGINE'] = 'mysqli';
-$configValues['CONFIG_DB_HOST'] = 'localhost';
-$configValues['CONFIG_DB_PORT'] = '3306';
-$configValues['CONFIG_DB_USER'] = 'raduser';
-$configValues['CONFIG_DB_PASS'] = 'YOUR 32 CHARACTER PASSWORD';
-$configValues['CONFIG_DB_NAME'] = 'raddb';
-$configValues['CONFIG_FILE_RADIUS_PROXY'] = '/usr/local/etc/raddb/proxy.conf';
-$configValues['CONFIG_PATH_RADIUS_DICT'] = '/usr/share/freeradius/freeradius';
-$configValues['CONFIG_PATH_DALO_VARIABLE_DATA'] = '/usr/share/daloradius/var';
-$configValues['CONFIG_IFACE_PASSWORD_HIDDEN'] = 'yes';
-sudo nano /etc/apache2/conf-available/dalo.conf
-Alias /dalo /usr/share/daloradius/
-<Directory /usr/share/daloradius/>
-AuthType Basic
-AuthName "GET OUT IF YOURE NOT AUTHORIZED, THIS CONNECTION IS MONITORED VERY CLOSELY"
-AuthUserFile /etc/apache2/passwd/passwords
-Require valid-user
-#SSLRequireSSL
-DirectoryIndex login.php
-</Directory>
-now create a soft link to the conf-enabled folder
-sudo ln -s /etc/apache2/conf-available/dalo.conf /etc/apache2/conf-enabled/
-we created a protected directory there so we need to go create a user that can access that directory
-create a password file
-sudo htpasswd -c /etc/apache2/passwd/passwords  <USERNAME>
-create and confirm your password for accessing the daloradius directory
-add another user
-sudo htpasswd /etc/apache2/passwd/passwords <NEW USERNAME>
-enter and confirm your password
-restart apache2 
-sudo service apache2 restart
-try to login to https://yourPI-ip-address/dalo
-enter the user and password you made previously with htpasswd
-login to daloradius
-username administrator
-password radius
-change the default daloradius password
-navigate to Config
-under operator info change the Operator Password
-logout and test the new operator password
-set radiusd to start on boot
-sudo nano /etc/init.d/radiusd
-copy the file from here: https://whateverthefileis.com
-chmod a+x radius
-sudo apt-get install rcconf
-sudo rcconf
-scroll down to the bottom of the page and enable radius
+    curl -L https://install.pi-hole.net | bash   
 
-Other Utilities:
-screentfetch
-sudo apt-get install screenfetch -y
-sudo nano ~/.bashrc
-add this to the bottom of the file
-if [ -f /usr/bin/screenfetch ]; then screenfetch; fi
-google authenticator
+This is the automated install, you can optionally clone the github repo and do it that way as its not generally a good idea to use anything from the web that ends in | bash
+##after installation there are a few things you can do, most importantly uninstall lighttpd.
+    sudo apt-get remove lighttpd -y
+###we will be using apache for other things so its all good to remove lighttpd
+
+###Install Apache, enable SSL and some other stuff we will need later
+    sudo apt-get install apache2 -y
+    sudo apt-get install php5 libapache2-mod-php5 php5-mysql php5-gd php-pear php-db
+    sudo ln -s /etc/apache2/sites-available/default-ssl.conf /etc/apache2/sites-enabled/
+    sudo a2enmod ssl
+    sudo a2enmod rewrite
+    sudo service apache2 restart
+
+###navigate to 
+ https://your-pi-ip-address/admin to check that pi-hole is functioning correctly
+###click on whitelist and make sure you can type a domain and whitelist it
+###click on blacklist and make sure you can type a domain and blacklist it
+
+##Install MySQL for your freeRADIUS install
+    sudo apt-get install mysql-server
+    ignore the root password prompts we will set all that later
+    sudo mysql_secure_installation
+##this is where we will set up a root password for your mysql and do a bit to secure the installation. Set a new root password 32 characters in length, preferably using a random generator
+    disallow remote access - yes
+    remove anonymous user --yes
+    remove test database -yes  
+
+
+##Now we need to grab the latest 3.1.12 version of freeRADIUS from github and compile it from source.  This can be frustrating, but is easy in the end. Lots of dependencies you may or may not use in this one, but this does work to get it installed easily.
+    mkdir /home/pi/radius
+    cd /home/pi/radius
+    git clone -b v3.1.x --single-branch https://github.com/FreeRADIUS/freeradius-server.git
+###we don’t use the 4.0 branch yet as it’s only in development and the v3.1.x branch is still getting some updates to help functionality
+    cd freeradius-server/
+    sudo apt-get -t jessie-backports libssl-dev -y
+    sudo apt-get install fakeroot build-essential dpkg-dev quilt debhelper libcurl4-openssl-dev libcap-dev libgdbm-dev libiodbc2-dev libjson0-dev libkrb5-dev libldap2-dev libpam0g-dev libpcap-dev libperl-dev libpq-dev libreadline-dev libsasl2-dev libsqlite3-dev libssl-dev libtalloc-dev libwbclient-dev libyubikey-dev libykclient-dev libmemcached-dev libhiredis-dev python-dev samba-dev libkqueue-dev ruby-full apache2 php5 libapache2-mod-php5 php5-mysql php5-gd php-pear php-db libpcre3 libpcre3-dev libc6-dbg libtalloc2-dbg libpcapnav0 libmysqlclient-dev ruby-full snmp snmp-mibs-downloader
+sudo apt-get install postfix
+###this makes a lot of stuff work better by not erroring out when it needs to send a mail to the user or root account
+    ./configure
+###this will take a while and when its done you need to read the config.log file to see if there are any missing dependencies. If config.log doesn’t show any unmet dependencies you can see go to the next step
+    make
+###same as with configure, watch the output on the screen for failure and warning messages. If make doesn’t error out you can proceed to the next step
+    sudo make install
+###this will install freeRADIUS 3.1.2 as of the writing of this guide. It will take 20 mins
+###start freeRADIUS to see if it works 
+    sudo radiusd -X
+##check to see if it starts all the way if it does, great we can go configure it for our uses
+##install DaloRADIUS
+    cd /home/pi/radius
+    mkdir dalo
+    cd dalo
+    git clone https://github.com/lirantal/daloradius.git
+    sudo mkdir /usr/share/daloradius
+    sudo cp -r daloradius/* /usr/share/daloradius/
+    sudo chown -R www-data:www-data /usr/share/daloradius/
+###we will configure daloradius further later
+##create the sql tables for your radius and daloradius installs
+    mysql -u root -p
+    create database raddb;
+    create user raduser@localhost identified by "CREATE A 32 CHARACTER PASSWORD HERE";
+    grant all on raddb.* to raduser@localhost;
+    grant super on *.* to raduser@localhost;
+    exit
+    sudo mysql -u raduser -p
+    use raddb;
+    source /usr/local/etc/raddb/mods-config/sql/main/mysql/schema.sql
+    show tables;
+    source /usr/share/daloradius/contrib/db/mysql-daloradius.sql
+    show tables;
+    exit
+##Now we have to edit the daloradius files to be able to open the database and use it that we configured previously
+    sudo nano /usr/share/daloradius/library/daloradius
+###edit these fields:
+    $configValues['FREERADIUS_VERSION'] = '2';
+    $configValues['CONFIG_DB_ENGINE'] = 'mysqli';
+    $configValues['CONFIG_DB_HOST'] = 'localhost';
+    $configValues['CONFIG_DB_PORT'] = '3306';
+    $configValues['CONFIG_DB_USER'] = 'raduser';
+    $configValues['CONFIG_DB_PASS'] = 'YOUR 32 CHARACTER PASSWORD';
+    $configValues['CONFIG_DB_NAME'] = 'raddb';
+    $configValues['CONFIG_FILE_RADIUS_PROXY'] = '/usr/local/etc/raddb/proxy.conf';
+    $configValues['CONFIG_PATH_RADIUS_DICT'] = '/usr/share/freeradius/freeradius';
+    $configValues['CONFIG_PATH_DALO_VARIABLE_DATA'] = '/usr/share/daloradius/var';
+    $configValues['CONFIG_IFACE_PASSWORD_HIDDEN'] = 'yes';
+###Create the daloradius configuration page and soft link it to the enabled configuration for apache2
+    sudo nano /etc/apache2/conf-available/dalo.conf
+    alias /dalo /usr/share/daloradius/
+    <Directory /usr/share/daloradius/>
+    AuthType Basic
+    AuthName "GET OUT IF YOURE NOT AUTHORIZED, THIS CONNECTION IS MONITORED VERY CLOSELY"
+    AuthUserFile /etc/apache2/passwd/passwords
+    Require valid-user
+    #SSLRequireSSL
+    DirectoryIndex login.php
+    </Directory>
+###now create a soft link to the conf-enabled folder
+    sudo ln -s /etc/apache2/conf-available/dalo.conf /etc/apache2/conf-enabled/
+##We created a protected directory there so we need to go create a user that can access that directory
+###create a password file
+    sudo htpasswd -c /etc/apache2/passwd/passwords  <USERNAME>
+###create and confirm your password for accessing the daloradius directory
+###add another user
+    sudo htpasswd /etc/apache2/passwd/passwords <NEW USERNAME>
+###enter and confirm your password
+###restart apache2 
+    sudo service apache2 restart
+ login to: `https://yourPI-ip-address/dalo`
+###enter the user and password you made previously with htpasswd
+login to daloradius
+    username administrator
+    password radius
+###change the default daloradius password
+    navigate to Config
+    under operator info change the Operator Password
+logout and test the new operator password
+###set radiusd to start on boot
+    sudo nano /etc/init.d/radiusd
+
+copy the file from here: https://whateverthefileis.com
+    chmod a+x radius
+    sudo apt-get install rcconf
+    sudo rcconf
+###scroll down to the bottom of the page and enable radius
+
+##Other Utilities:
+###screentfetch
+    sudo apt-get install screenfetch -y
+    sudo nano ~/.bashrc
+###add this to the bottom of the file
+    if [ -f /usr/bin/screenfetch ]; then screenfetch; fi
+
+#google authenticator
 this is used to generate time-based one-time passwords for remote access
 You can use it for freeRADIUS authentication as well, but outside the scope of this guide.
 because of the security implications of distributing a pre-configured image with google authenticator baked in I wont include it, but I do suggest installing it to restrict ssh access further.
-Cacti network monitoring
+###Cacti network monitoring
 a very useful network monitoring system with a large community and ample documentation to configure for monitoring everything on your network
-Icinga2 + Nagios plugins + Icinga2web
+###Icinga2 + Nagios plugins + Icinga2web
 similar to Cacti in function, large plugin and expandability.
-Some Additional Configuration with Webmin
+##Some Additional Configuration with Webmin
 webmin is not secure by default, and really not secure at all.  I included it in this guide to help people without a ton of Linux experience to use because its convenient
-Change theme to one that’s more usable
+###Change theme to one that’s more usable
 click on webmin configuration
-select Authentic Theme
-click change
++ select Authentic Theme
++ click change
 wait 30 seconds and reload webmin
-Change authentication options
-click on webmin configuration
-click on authenticator
+###Change authentication options
++ click on webmin configuration
++ click on authenticator
 make sure enable password timeouts is selected
-check block hosts with more than 5 failed logins and add at least 6000 seconds
-check block users with more than 10 failed logins and add at least 60000 seconds
-check yes for log failures to syslog
-check the box for Auto-logout after 10 minutes of inactivity
-make sure ‘’offer to remember login permanently’’ is NOT checked
-check the box for Show real hostname instead of name from URL
-check the box for Limit sessions to the same client IP address
-leave the record logins and logouts in Utmp unchecked
-under pre-login banner select No pre-login page
-for local authentication check ‘’always require username and password’’
-IP Access Control
-click on webmin configuration
-click on IP Access Control
-check ‘’only allow from listed addresses’’
-add the ip address of your main workstation and any others you want to use
-click save
++ check block hosts with more than 5 failed logins and add at least 6000 seconds
++ check block users with more than 10 failed logins and add at least 60000 seconds
++ check yes for log failures to syslog
++ check the box for Auto-logout after 10 minutes of inactivity
++ make sure ‘’offer to remember login permanently’’ is NOT checked
++ check the box for Show real hostname instead of name from URL
++ check the box for Limit sessions to the same client IP address
++ leave the record logins and logouts in Utmp unchecked
++ under pre-login banner select No pre-login page
++ for local authentication check ‘’always require username and password’’
+###IP Access Control
++ click on webmin configuration
++ click on IP Access Control
++ check ‘’only allow from listed addresses’’
++ add the ip address of your main workstation and any others you want to use
++ click save
 you can also set up certificate based logins to enhance security.  I’d recommend once you’re familiar with the CLI enough to just get rid of webmin and close up the firewall.  Webmin isn’t secure, but it is convenient.
-Optional freeRADIUS configuration
+
+#Optional freeRADIUS configuration
 by default, using freeRADIUS provides more granular control over network access but does not use the most secure access methods.  There are multiple ways to configure a certificate authority to enable EAP-TLS, PEAP and EAP-TTLS.  Using those methods the encryption keys used by each connected client to the wireless network are generated every time the user connects and disconnects which makes them siginificantly harder to hack.
 
 
