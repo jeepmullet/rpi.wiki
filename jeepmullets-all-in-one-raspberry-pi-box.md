@@ -18,7 +18,7 @@ Using a 32GB Samsung EVO+ microsdhc card.
 1. Download the latest raspbian Jessie image here:
   1. [https://www.raspberrypi.org/downloads/raspbian/](https://www.raspberrypi.org/downloads/raspbian/)
 2. Get win32diskimager here:
-  1. [https://sourceforge.net/projects/win32diskimager/](https://sourceforge.net/projects/win32diskimager/)
+  1.``` [https://sourceforge.net/projects/win32diskimager/](https://sourceforge.net/projects/win32diskimager/) ```
 3. Burn the image to the card
 4. Boot your pi
 5. Start optimizing (optional and you should probably have a heatsink if you want to do this)
