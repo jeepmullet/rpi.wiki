@@ -3,56 +3,69 @@ Starting RPi from scratch for RADIUS, Pi-HOLE, UNIFI CONTROLLER, LAMP… YDNS ed
 
 credits:
 
-- - [https://elkano.org/blog/debian-8-jessie-signatures-verified-public](https://elkano.org/blog/debian-8-jessie-signatures-verified-public%20key/)
+- [https://elkano.org/blog/debian-8-jessie-signatures-verified-public](https://elkano.org/blog/debian-8-jessie-signatures-verified-public%20key/)
 - [key/](https://elkano.org/blog/debian-8-jessie-signatures-verified-public%20key/) [https://stribika.github.io/2015/01/04/secure-secure-shell.html](https://stribika.github.io/2015/01/04/secure-secure-shell.html)
 - [http://www.lowefamily.com.au/2016/06/02/installing-ubiquiti-unifi-controller-5-on-raspberry-pi/](http://www.lowefamily.com.au/2016/06/02/installing-ubiquiti-unifi-controller-5-on-raspberry-pi/)
 - [http://www.jeffgeerling.com/blog/2016/how-overclock-microsd-card-reader-on-raspberry-pi-3](http://www.jeffgeerling.com/blog/2016/how-overclock-microsd-card-reader-on-raspberry-pi-3)
 - [http://www.jeffgeerling.com/blogs/jeff-geerling/raspberry-pi-microsd-card](http://www.jeffgeerling.com/blogs/jeff-geerling/raspberry-pi-microsd-card)
 - [https://jamielinux.com/docs/openssl-certificate-authority/introduction.html](https://jamielinux.com/docs/openssl-certificate-authority/introduction.html)
 - [https://dcamero.azurewebsites.net/freeradius-daloradius.html](https://dcamero.azurewebsites.net/freeradius-daloradius.html)
--
 
-Using a 32GB Samsung EVO+ microsdhc card.
+**Using a 32GB Samsung EVO+ microsdhc card.**
 
-1. Download the latest raspbian Jessie image here:
+**1. Download the latest raspbian Jessie image here:**
 
-  ` [https://www.raspberrypi.org/downloads/raspbian/](https://www.raspberrypi.org/downloads/raspbian/)`
+  ` https://www.raspberrypi.org/downloads/raspbian/ `
 
-2. Get win32diskimager here:
+**2. Get win32diskimager here:**
 
-  `  [https://sourceforge.net/projects/win32diskimager/](https://sourceforge.net/projects/win32diskimager/)`
-3. Burn the image to the card
-4. Boot your pi
-5. Start optimizing (optional and you should probably have a heatsink if you want to do this)
-  1. Overclock the card reader
+  `  https://sourceforge.net/projects/win32diskimager/ `
+
+**3. Burn the image to the card**
+
+**4. Boot your pi**
+
+**5. Start optimizing (optional and you should probably have a heatsink if you want to do this)** 
+
+  **1. Overclock the card reader**
 
    ` sudo bash -c &#39;printf &quot;dtoverlay=sdhost,overclock\_50=100\n&quot; &gt;&gt; /boot/config.txt&#39;`
 
-  2. Overclock the pi
+ **2. Overclock the pi**
  
   ` sudo nano /boot/config.txt`
     
-   add these lines:
+  **add these lines:**
    
-    `  arm\_freq=1350`
-        `over\_voltage=6`
+`arm_freq=1350`
+    
+`over_voltage=6`
 
-  3. reboot the pi
-6. Get updates:
-   `Sudo apt-get update`
-  `Sudo apt-get upgrade`
-  Wait, could take 10 mins or so
-7. make sure firmware updates are applied:
-  1. sudo apt-get install rpi-update &amp;&amp; echo Y | sudo rpi-update
+  **3. reboot the pi** 
+
+ **6. Get updates:**
+   
+`sudo apt-get update`
+  `sudo apt-get upgrade`
+  
+**Wait, could take 10 mins or so**
+
+7. make sure firmware updates are applied: 
+
+  ` sudo apt-get install rpi-update &amp;&amp; echo Y | sudo rpi-update `
+
 8. I prefer to do this all from another workstation over ssh so using putty, superPUTTY, secureCRT or whatever terminal emulator you want, ssh into your pi
-  1. ssh pi@&lt;pi IP address&gt;
+ ` ssh pi@&lt;pi IP address`
 9. to me, the most important first steps include
   1. setting a ridiculously long root password
-    1. sudo passwd root
+   
+ ` sudo passwd root`
+
       1. add your root password
       2. confirm your root password
-  2. setting the pi user password to something other than raspberry
-    1. sudo passwd
+ 
+ 2. setting the pi user password to something other than raspberry
+   `sudo passwd`
       1. add your user password
       2. confirm your user password
   3. updating openssl to the version from Jessie-backports repository because its usually way more current than the one in debian-stable
