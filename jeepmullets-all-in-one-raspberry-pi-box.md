@@ -15,19 +15,28 @@ credits:
 Using a 32GB Samsung EVO+ microsdhc card.
 
 1. Download the latest raspbian Jessie image here:
-   [https://www.raspberrypi.org/downloads/raspbian/](https://www.raspberrypi.org/downloads/raspbian/)
+
+  ` [https://www.raspberrypi.org/downloads/raspbian/](https://www.raspberrypi.org/downloads/raspbian/)`
+
 2. Get win32diskimager here:
-    [https://sourceforge.net/projects/win32diskimager/](https://sourceforge.net/projects/win32diskimager/)
+
+  `  [https://sourceforge.net/projects/win32diskimager/](https://sourceforge.net/projects/win32diskimager/)`
 3. Burn the image to the card
 4. Boot your pi
 5. Start optimizing (optional and you should probably have a heatsink if you want to do this)
   1. Overclock the card reader
+
    ` sudo bash -c &#39;printf &quot;dtoverlay=sdhost,overclock\_50=100\n&quot; &gt;&gt; /boot/config.txt&#39;`
+
   2. Overclock the pi
-   ` sudo nano /boot/config.txt`
-       add these lines:
-       `  arm\_freq=1350`
+ 
+  ` sudo nano /boot/config.txt`
+    
+   add these lines:
+   
+    `  arm\_freq=1350`
         `over\_voltage=6`
+
   3. reboot the pi
 6. Get updates:
    `Sudo apt-get update`
