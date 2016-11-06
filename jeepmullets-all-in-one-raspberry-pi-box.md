@@ -283,15 +283,18 @@ login to daloradius
     under operator info change the Operator Password
 logout and test the new operator password
 ###set radiusd to start on boot
+
     sudo nano /etc/init.d/radiusd
 
-copy the file from here: https://whateverthefileis.com
+copy the text from the file here: https://whateverthefileis.com
     chmod a+x radius
     sudo apt-get install rcconf
     sudo rcconf
+
 ###scroll down to the bottom of the page and enable radius
 
-##Other Utilities:
+##Other Utilities:  
+
 ###screentfetch
     sudo apt-get install screenfetch -y
     sudo nano ~/.bashrc
