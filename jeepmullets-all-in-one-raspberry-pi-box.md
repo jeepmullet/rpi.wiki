@@ -118,48 +118,54 @@ https://sourceforge.net/projects/win32diskimager/
 ###This will give you ssh access from the computer youre currently using to remotely access the pi and no other location can connect via ssh
 
 ###Allow from the local network your computer is on but not from the internet 
-Sudo ufw deny from <your routers ip address> to any port 22
-sudo ufw allow from <your local lan for example 192.168.1.0/24> to any port 22
-sudo ufw deny 22
-Find the latest version of webmin and download it (optional, not recommended but can be useful for people who don’t have a ton of familiarity with nix systems)
-cd /tmp
-wget https://prdownloads.sourceforge.net/webadmin/webmin_1.820_all.deb
-sudo gdebi webmin_1.820_all.deb
-restrict webmin access through the firewall:
-Optional webmin allow/deny
-This syntax can be used for every different port you need, we are just configuring port 10000 right now for webmin
-Allow from current computer only
-Sudo ufw deny from <your routers ip address> to any port 10000
-Sudo ufw allow from <your computers ip address> to any port 10000
-Sudo ufw deny 10000
-This will give you ssh access from the computer youre currently using to remotely access the pi and no other location can connect via ssh
-Allow from the local network your computer is on but not from the internet 
-Sudo ufw deny from <your routers ip address> to any port 10000
-sudo ufw allow from <your local lan for example 192.168.1.0/24> to any port 10000
-sudo ufw deny 10000
-We should probably stop here and talk about SSH hardening and restricted access.  There are a number of good guides out there for disallowing bad ciphers, certificate authentication, hardening, etc… Here’s what I choose to use:
+    Sudo ufw deny from <your routers ip address> to any port 22
+    sudo ufw allow from <your local lan for example 192.168.1.0/24> to any port 22
+    sudo ufw deny 22
+###Find the latest version of webmin and download it (optional, not recommended but can be useful for people who don’t have a ton of familiarity with nix systems)
+    cd /tmp
+    wget https://prdownloads.sourceforge.net/webadmin/webmin_1.820_all.deb
+    sudo gdebi webmin_1.820_all.deb
+#restrict webmin access through the firewall:
+##Optional webmin allow/deny
+##This syntax can be used for every different port you need, we are just configuring port 10000 right now for webmin
+###Allow from current computer only
+    Sudo ufw deny from <your routers ip address> to any port 10000
+    Sudo ufw allow from <your computers ip address> to any port 10000
+    Sudo ufw deny 10000
+###This will give you webmin access from the computer youre currently using to remotely access the pi and no other location can connect via webmin
+##Allow from the local network your computer is on but not from the internet 
+    Sudo ufw deny from <your routers ip address> to any port 10000
+    sudo ufw allow from <your local lan for example 192.168.1.0/24> to any port 10000
+    sudo ufw deny 10000
+
+##We should probably stop here and talk about SSH hardening and restricted access.  There are a number of good guides out there for disallowing bad ciphers, certificate authentication, hardening, etc… Here’s what I choose to use:
+
 https://stribika.github.io/2015/01/04/secure-secure-shell.html
-read through this so you understand what you’re doing, or just copy the relevant configs
-using google authenticator for time based one time passwords is a good idea as well.
-for google authenticator to work properly you need to make sure your ntp configuration is such that the time for the pi is always close to real time or you’ll get locked out.
-Google Authenticator configuration:
+
+##read through this so you understand what you’re doing, or just copy the relevant configs
+##using google authenticator for time based one time passwords is a good idea as well.
+##for google authenticator to work properly you need to make sure your ntp configuration is such that the time for the pi is always close to real time or you’ll get locked out.
+##Google Authenticator configuration:
 ADD THIS LATER
-okay, at this point we’ve gotten the pi configured to the point the PI is safely overclocked (YMMV), SSH access is limited, you can manage it from webmin if you choose, and some dependencies taken care of towards the rest of the install.  What we can do now is start to build freeRADIUS + DaloRADIUS, install our ad-blocker (pi-hole) or continue with general RPi configuration.  I also use Ubiquiti Unifi access points so I install the controller onto a raspberry pi as well.
-Unifi Configuration:
-echo 'deb http://www.ubnt.com/downloads/unifi/debian unifi5 ubiquiti' | sudo tee -a /etc/apt/sources.list.d/ubnt.list > /dev/null
-sudo apt-key adv --keyserver keyserver.ubuntu.com --recv C0A52C50
-sudo apt-get update
-sudo apt-get install unifi -y
-echo 'ENABLE_MONGODB=no' | sudo tee -a /etc/mongodb.conf > /dev/null
-this last part will make sure you don’t have a running mongodb instance youre not using
-go to https://<your-pi-address>:8443/manage/wizard
-create a ubiquiti account or login to your existing one
-adopt and configure your devices, or wait until we’ve got radius configured
-Install git
-we will use github for a few other things so may as well install git
-sudo apt-get install git
-Pi-Hole DNS filtering configuration
-curl -L https://install.pi-hole.net | bash
+###okay, at this point we’ve gotten the pi configured to the point the PI is safely overclocked (YMMV), SSH access is limited, you can manage it from webmin if you choose, and some dependencies taken care of towards the rest of the install.  What we can do now is start to build freeRADIUS + DaloRADIUS, install our ad-blocker (pi-hole) or continue with general RPi configuration.  I also use Ubiquiti Unifi access points so I install the controller onto a raspberry pi as well.
+
+##Unifi Configuration:
+    echo 'deb http://www.ubnt.com/downloads/unifi/debian unifi5 ubiquiti' | sudo tee -a /etc/apt/sources.list.d/ubnt.list > /dev/null
+    sudo apt-key adv --keyserver keyserver.ubuntu.com --recv C0A52C50
+    sudo apt-get update
+    sudo apt-get install unifi -y
+    echo 'ENABLE_MONGODB=no' | sudo tee -a /etc/mongodb.conf > /dev/null
+###this last part will make sure you don’t have a running mongodb instance youre not using
+###go to 
+
+https://<your-pi-address>:8443/manage/wizard
+
+###create a ubiquiti account or login to your existing one, adopt and configure your devices, or wait until we’ve got radius configured
+###Install git
+###we will use github for a few other things so may as well install git
+    sudo apt-get install git
+###Pi-Hole DNS filtering configuration
+    curl -L https://install.pi-hole.net | bash
 this is the automated install, you can optionally clone the github repo and do it that way as its not generally a good idea to use anything from the web that ends in | bash
 after installation there are a few things you can do, most importantly uninstall lighttpd.
 sudo apt-get remove lighttpd -y
