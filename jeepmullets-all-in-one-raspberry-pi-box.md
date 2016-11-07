@@ -1,4 +1,4 @@
-# Starting RPi from scratch for RADIUS, Pi-HOLE, UNIFI CONTROLLER, LAMP… YDNS edition.  This list is compiled from my experience and various other guides in the public domain.  Message me if you don’t feel your guide has been properly credited here.  
+# Starting RPi from scratch for RADIUS, Pi-HOLE, UNIFI CONTROLLER, LAMP… Rpi edition.  This list is compiled from my experience and various other guides in the public domain.  Message me if you don’t feel your guide has been properly credited here.  
 
 ## credits:  
 
