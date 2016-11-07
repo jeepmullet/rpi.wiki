@@ -65,15 +65,15 @@ https://sourceforge.net/projects/win32diskimager/
 ## to me, the most important first steps include
 ### setting a ridiculously long root password
     sudo passwd root
-### add your root password
-### confirm your root password  
++ add your root password
++ confirm your root password  
 
 ## setting the pi user password to something other than raspberry  
 
     sudo passwd
 
-### add your user password
-### confirm your user password
++ add your user password
++ confirm your user password
 
 ## updating openssl to the version from Jessie-backports repository because its usually way more current than the one in debian-stable
 ## To do that we add the Jessie backports repo
