@@ -55,9 +55,9 @@ https://sourceforge.net/projects/win32diskimager/
 ## reboot the pi
 
 ## Get updates:
-    Sudo apt-get update  
+    sudo apt-get update  
 
-    Sudo apt-get upgrade  
+    sudo apt-get upgrade  
 
 ### Wait, could take 10 mins or so   
 
@@ -84,7 +84,7 @@ https://sourceforge.net/projects/win32diskimager/
 ## updating openssl to the version from Jessie-backports repository because its usually way more current than the one in debian-stable
 ## To do that we add the Jessie backports repo
 
-    Sudo nano /etc/apt/sources.list
+    sudo nano /etc/apt/sources.list
     deb http://ftp.debian.org/debian jessie-backports main
     save and exit nano
 
@@ -107,24 +107,24 @@ https://sourceforge.net/projects/win32diskimager/
 ###its not a good idea to compile openssl from source and install it, it will break most everything that uses ssl so ive settled on just installing the backports package
 
 ##Now we’ve got a pile of dependencies to tackle to get Webmin (very optional and I don’t recommend using it), gdebi, UFW, freeRADIUS, and other software installed.
-    Sudo apt-get install gdebi
+    sudo apt-get install gdebi
 ##Gdebi makes it a lot easier to install packages because it builds dependencies and has them installed
-    Sudo apt-get install ufw
+    sudo apt-get install ufw
 ##Install the firewall, and be prepared to have to access the pi locally instead of over the network as you configure rules and break your connectivity a couple times.I prefer to block everything and allow from a select few local ports for various services as needed, but wait to see whats broken and then unblock afterwards.
-    Sudo ufw enable
+    sudo ufw enable
 ###Enables the firewall 
 
 ##Optional SSH allow/deny
 
 ##This syntax can be used for every different port you need, we are just configuring port 22 right now for ssh
 ###Allow from current computer only
-    Sudo ufw deny from <your routers ip address> to any port 22
-    Sudo ufw allow from <your computers ip address> to any port 22
-    Sudo ufw deny 22
+    sudo ufw deny from <your routers ip address> to any port 22
+    sudo ufw allow from <your computers ip address> to any port 22
+    sudo ufw deny 22
 ###This will give you ssh access from the computer youre currently using to remotely access the pi and no other location can connect via ssh
 
 ###Allow from the local network your computer is on but not from the internet 
-    Sudo ufw deny from <your routers ip address> to any port 22
+    sudo ufw deny from <your routers ip address> to any port 22
     sudo ufw allow from <your local lan for example 192.168.1.0/24> to any port 22
     sudo ufw deny 22
 ###Find the latest version of webmin and download it (optional, not recommended but can be useful for people who don’t have a ton of familiarity with nix systems)
@@ -135,12 +135,12 @@ https://sourceforge.net/projects/win32diskimager/
 ##Optional webmin allow/deny
 ##This syntax can be used for every different port you need, we are just configuring port 10000 right now for webmin
 ###Allow from current computer only
-    Sudo ufw deny from <your routers ip address> to any port 10000
-    Sudo ufw allow from <your computers ip address> to any port 10000
-    Sudo ufw deny 10000
+    sudo ufw deny from <your routers ip address> to any port 10000
+    sudo ufw allow from <your computers ip address> to any port 10000
+    sudo ufw deny 10000
 ###This will give you webmin access from the computer youre currently using to remotely access the pi and no other location can connect via webmin
 ##Allow from the local network your computer is on but not from the internet 
-    Sudo ufw deny from <your routers ip address> to any port 10000
+    sudo ufw deny from <your routers ip address> to any port 10000
     sudo ufw allow from <your local lan for example 192.168.1.0/24> to any port 10000
     sudo ufw deny 10000
 
