@@ -1,4 +1,10 @@
-# Starting RPi from scratch for RADIUS, Pi-HOLE, UNIFI CONTROLLER, LAMP… RPi edition.  This list is compiled from my experience and various other guides in the public domain.  Message me if you don’t feel your guide has been properly credited here.  
+# Starting RPi from scratch  
++ freeRADIUS 802.1X Authentication
++ Pi-HOLE DNS Filtering/Ad-Blocking/DNS redirect
++ UNIFI CONTROLLER 
++ LAMP 
++ RPi edition.  
+This list is compiled from my experience and various other guides in the public domain.  Message me if you don’t feel your guide has been properly credited here.  
 
 ## credits:  
 
