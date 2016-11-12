@@ -204,6 +204,7 @@ This is the automated install, you can optionally clone the github repo and do i
 ##Now we need to grab the latest 3.1.12 version of freeRADIUS from github and compile it from source.  This can be frustrating, but is easy in the end. Lots of dependencies you may or may not use in this one, but this does work to get it installed easily.
     mkdir /home/pi/radius
     cd /home/pi/radius
+    git init
     git clone -b v3.1.x --single-branch https://github.com/FreeRADIUS/freeradius-server.git
 ###we don’t use the 4.0 branch yet as it’s only in development and the v3.1.x branch is still getting some updates to help functionality
     cd freeradius-server/
@@ -222,8 +223,6 @@ sudo apt-get install postfix
 ##check to see if it starts all the way if it does, great we can go configure it for our uses
 ##install DaloRADIUS
     cd /home/pi/radius
-    mkdir dalo
-    cd dalo
     git clone https://github.com/lirantal/daloradius.git
     sudo mkdir /usr/share/daloradius
     sudo cp -r daloradius/* /usr/share/daloradius/
